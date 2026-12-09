@@ -355,6 +355,20 @@ pub fn lint_source_pkg(dir: &Path) -> Vec<Finding> {
             "maintainer-no-email",
             "Maintainer lacks an email address",
         ));
+    } else {
+        // Real format is "Name <email>". Warn when the display-name
+        // portion is empty: "<a@b.c>" or a bare "a@b.c" with no name.
+        let name_missing = if let Some(lt) = maint.find('<') {
+            maint[..lt].trim().is_empty()
+        } else {
+            !maint.contains(char::is_whitespace)
+        };
+        if name_missing {
+            out.push(Finding::warn(
+                "maintainer-name-missing",
+                "Maintainer lacks a name before the email address",
+            ));
+        }
     }
     let section = get(source, "Section").unwrap_or("");
     if section.is_empty() {
@@ -428,7 +442,23 @@ pub fn lint_source_pkg(dir: &Path) -> Vec<Finding> {
                 format!("{bname}: Description missing"),
             ));
         } else {
-            let first_line = desc.lines().next().unwrap_or("");
+            let first_line = desc.lines().next().unwrap_or("").trim();
+            let lower = first_line.to_lowercase();
+            for article in ["a ", "an ", "the "] {
+                if lower.starts_with(article) {
+                    out.push(Finding::warn(
+                        "description-synopsis-starts-with-article",
+                        format!("{bname}: synopsis starts with an article ('{article}')"),
+                    ));
+                    break;
+                }
+            }
+            if first_line.ends_with('?') {
+                out.push(Finding::warn(
+                    "description-synopsis-is-question",
+                    format!("{bname}: synopsis is a question"),
+                ));
+            }
             if first_line.chars().count() > 80 {
                 out.push(Finding::warn(
                     "long-synopsis",
@@ -619,6 +649,27 @@ mod tests {
             !f.iter().any(|x| x.tag == "short-description"),
             "extended description must be detected: {f:?}"
         );
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn arrange_bad_desc_act_lint_assert_new_tags() {
+        let dir = std::env::temp_dir().join(format!("lint4-{}", std::process::id()));
+        let deb = dir.join("debian");
+        fs::create_dir_all(&deb).unwrap();
+        fs::write(
+            deb.join("control"),
+            "Source: x\nSection: utils\nMaintainer: <a@b.c>\n\nPackage: x\nArchitecture: all\nDescription: The best tool?\n body\n",
+        )
+        .unwrap();
+        let f = lint_source_pkg(&dir);
+        assert!(f.iter().any(|x| x.tag == "maintainer-name-missing"));
+        assert!(f
+            .iter()
+            .any(|x| x.tag == "description-synopsis-starts-with-article"));
+        assert!(f
+            .iter()
+            .any(|x| x.tag == "description-synopsis-is-question"));
         let _ = fs::remove_dir_all(&dir);
     }
 
