@@ -1,7 +1,7 @@
 [component]
 name = "SigmaOS-lintian"
 tier = 2
-stability = "beta"
+stability = "implemented"
 language = "rust"
 description = "lintian-style Debian source package policy checker"
 upstream = []
@@ -12,5 +12,5 @@ depends_on = []
 
 [maturity]
 status = "Implemented"
-test_evidence = "cargo test"
-next_milestone = "binary package checks, tag parsing, overrides support"
+test_evidence = "cargo test; 17 lib tests; verified on real Ubuntu .debs (bsdutils clean, brave-browser findings)"
+next_milestone = "tag parsing, overrides support, .dsc/.changes checks, more policy tags"

@@ -3,6 +3,12 @@
 //! Debian `lintian`. Checks `debian/control` fields, dependency syntax,
 //! changelog/control version agreement, and common packaging errors.
 //! Reports findings as `(tag, severity, message)` triples.
+//!
+//! `deb` submodule adds binary-package (`.deb`) checks: ar/tar member
+//! parsing, control/data payload extraction, and policy findings for
+//! control fields, file modes, paths, and md5sums/conffiles.
+
+pub mod deb;
 
 use std::fmt;
 use std::fs;

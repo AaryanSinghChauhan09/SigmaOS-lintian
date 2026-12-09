@@ -20,3 +20,17 @@ cargo fmt
 - Tests follow AAA pattern.
 - No stubs — real policy checks only; findings are `(tag, severity, message)`.
 - Keep `COMPONENT.toml`, `README.md`, `tools-sigmaos.sh` up to date.
+
+## Component notes
+
+- Source-package linting: `lint_source_pkg(dir)` checks `debian/control`
+  fields, dependency syntax, changelog/control version agreement;
+  findings are `(tag, severity, message)` triples via `Finding`/`Severity`.
+- Binary-package linting (`src/deb.rs`, `deb::` module): `parse_ar`
+  (System V/GNU ar incl. `//` long names), `parse_deb` (control.tar.*/
+  data.tar.* via tar+flate2/xz2/zstd), `lint_deb`/`lint_deb_bytes`
+  policy checks — required control fields, package-name/version/
+  maintainer/section/priority validity, setuid/world-writable modes,
+  absolute/`..` paths, symlink escapes, md5sums+conffiles consistency.
+- CLI: `sigmaos-lintian <srcdir> [--info] [-t tag]` or
+  `sigmaos-lintian --deb FILE.deb`.

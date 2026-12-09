@@ -12,3 +12,10 @@ path = "src/lib.rs"
 [[bin]]
 name = "sigmaos-lintian"
 path = "src/main.rs"
+
+[dependencies]
+flate2 = "1"
+tar = "0.4"
+xz2 = "0.1"
+zstd = "0.13"
+md-5 = "0.10"
