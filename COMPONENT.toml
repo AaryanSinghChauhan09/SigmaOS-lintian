@@ -1,0 +1,16 @@
+[component]
+name = "SigmaOS-lintian"
+tier = 2
+stability = "beta"
+language = "rust"
+description = "lintian-style Debian source package policy checker"
+upstream = []
+
+[contract]
+provides = ["sigmaos-lintian", "lintian"]
+depends_on = []
+
+[maturity]
+status = "Implemented"
+test_evidence = "cargo test"
+next_milestone = "binary package checks, tag parsing, overrides support"

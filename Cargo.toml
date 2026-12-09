@@ -1,0 +1,14 @@
+[package]
+name = "sigmaos-lintian"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+description = "lintian-style Debian source package policy checker"
+
+[lib]
+name = "sigmaos_lintian"
+path = "src/lib.rs"
+
+[[bin]]
+name = "sigmaos-lintian"
+path = "src/main.rs"
