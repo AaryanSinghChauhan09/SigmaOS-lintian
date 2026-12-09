@@ -74,7 +74,13 @@ pub fn parse_deb822(text: &str) -> Vec<Vec<(String, String)>> {
         if line.starts_with(' ') || line.starts_with('\t') {
             if let Some(i) = last_key {
                 cur[i].1.push('\n');
-                cur[i].1.push_str(line.trim_start());
+                // strip exactly one leading whitespace — the deb822
+                // continuation marker — preserving deeper indentation
+                let cont = line
+                    .strip_prefix(' ')
+                    .or_else(|| line.strip_prefix('\t'))
+                    .unwrap_or(line);
+                cur[i].1.push_str(cont);
             }
             continue;
         }
@@ -211,15 +217,29 @@ pub fn check_depends(dep: &str) -> Vec<String> {
                 errs.push("empty dependency alternative".into());
                 continue;
             }
-            // strip arch qualifier [..] and build profile <..>
-            let core = rel
-                .split('[')
-                .next()
-                .unwrap_or("")
-                .split('<')
-                .next()
-                .unwrap_or("")
-                .trim();
+            // Strip trailing arch qualifier [..] and build profile <..>.
+            // They only appear after the version relation — never inside
+            // the parenthesized "(op version)" group, whose operators
+            // (<<, <=, >=, >>) themselves contain '<' and '>'. Strip from
+            // the end repeatedly so order doesn't matter.
+            let mut core = rel;
+            loop {
+                let t = core.trim_end();
+                if t.ends_with(']') {
+                    if let Some(i) = t.rfind('[') {
+                        core = t[..i].trim_end();
+                        continue;
+                    }
+                }
+                if t.ends_with('>') {
+                    if let Some(i) = t.rfind('<') {
+                        core = t[..i].trim_end();
+                        continue;
+                    }
+                }
+                break;
+            }
+            let core = core.trim();
             if core.is_empty() {
                 errs.push(format!("empty relation in '{rel}'"));
                 continue;
@@ -418,7 +438,7 @@ pub fn lint_source_pkg(dir: &Path) -> Vec<Finding> {
             let has_body = desc
                 .lines()
                 .nth(1)
-                .map(|l| l.starts_with(' ') && !l.trim().is_empty())
+                .map(|l| !l.trim().is_empty())
                 .unwrap_or(false);
             if !has_body {
                 out.push(Finding::info(
@@ -491,7 +511,7 @@ pub fn lint_source_pkg(dir: &Path) -> Vec<Finding> {
             "debian/copyright missing (Policy 12.5)",
         ));
     }
-    if !debian.join("rules").exists() && !debian.join("rules").with_extension("anything").exists() {
+    if !debian.join("rules").is_file() && !debian.join("rules.d").is_dir() {
         // rules may be absent for native metapackages; warn only.
         out.push(Finding::info("no-rules", "debian/rules not found"));
     }
@@ -570,6 +590,35 @@ mod tests {
         .unwrap();
         let f = lint_source_pkg(&dir);
         assert!(f.iter().any(|x| x.tag == "version-mismatch"));
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn arrange_version_ops_act_check_assert_parsed() {
+        // '<<' contains '<' — must not be eaten by profile stripping,
+        // and a bad version inside must still be caught.
+        assert!(check_depends("libfoo (<< 2.0) [amd64] <!nocheck>").is_empty());
+        assert!(check_depends("libfoo (<< 1.0-)")
+            .iter()
+            .any(|e| { e.contains("bad version") || e.contains("bad version relation") }));
+        assert!(check_depends("libfoo (>= 1:2.0-1) [linux-any]").is_empty());
+    }
+
+    #[test]
+    fn arrange_desc_body_act_lint_assert_no_false_info() {
+        let dir = std::env::temp_dir().join(format!("lint3-{}", std::process::id()));
+        let deb = dir.join("debian");
+        fs::create_dir_all(&deb).unwrap();
+        fs::write(
+            deb.join("control"),
+            "Source: x\nSection: utils\nMaintainer: A <a@b.c>\n\nPackage: x\nArchitecture: all\nDescription: x pkg\n Extended body line.\n  .\n  More detail.\n",
+        )
+        .unwrap();
+        let f = lint_source_pkg(&dir);
+        assert!(
+            !f.iter().any(|x| x.tag == "short-description"),
+            "extended description must be detected: {f:?}"
+        );
         let _ = fs::remove_dir_all(&dir);
     }
 
