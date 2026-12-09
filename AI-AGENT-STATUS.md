@@ -8,11 +8,11 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-lintian
 - **Description:** lintian-style Debian source package policy checker
-- **Implementation:** Rust crate — 2 source file(s), ~690 LOC
+- **Implementation:** Rust crate — 2 source file(s), ~741 LOC
 - **Language:** rust · **Maturity:** Implemented
 - **Tests:** `tests/` present · **CI workflows:** 0
-- **Last commit:** docs: per-family Debian convention rules in agent status (2026-12-09)
-- **Working tree:** 1 uncommitted change(s)
+- **Last commit:** lintian: add real maintainer-name-missing and synopsis article/question tags (2026-12-09)
+- **Working tree:** clean
 
 ## Connection status
 
