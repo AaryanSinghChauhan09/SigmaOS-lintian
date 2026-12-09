@@ -8,10 +8,10 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-lintian
 - **Description:** lintian-style Debian source package policy checker
-- **Implementation:** Rust crate — 2 source file(s), ~741 LOC
+- **Implementation:** Rust crate — 3 source file(s), ~1839 LOC
 - **Language:** rust · **Maturity:** Implemented
-- **Tests:** `tests/` present · **CI workflows:** 0
-- **Last commit:** docs: refresh AI-AGENT-STATUS.md (generated status, connections, agent rules) (2026-12-09)
+- **Tests:** `tests/` present · **CI workflows:** 1
+- **Last commit:** Add binary-package (.deb) linting via deb module (2026-12-09)
 - **Working tree:** clean
 
 ## Connection status
