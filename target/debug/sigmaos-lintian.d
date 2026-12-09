@@ -1,1 +1,0 @@
-/home/aaryansinghchauhan/sigmaos-work/SigmaOS-lintian/target/debug/sigmaos-lintian: /home/aaryansinghchauhan/sigmaos-work/SigmaOS-lintian/src/lib.rs /home/aaryansinghchauhan/sigmaos-work/SigmaOS-lintian/src/main.rs
