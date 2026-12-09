@@ -11,7 +11,7 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 - **Implementation:** Rust crate — 3 source file(s), ~1839 LOC
 - **Language:** rust · **Maturity:** Implemented
 - **Tests:** `tests/` present · **CI workflows:** 1
-- **Last commit:** Add binary-package (.deb) linting via deb module (2026-12-09)
+- **Last commit:** Refresh AI-AGENT-STATUS.md (2026-12-09)
 - **Working tree:** clean
 
 ## Connection status
