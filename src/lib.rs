@@ -571,6 +571,193 @@ pub fn lint_summary(findings: &[Finding]) -> (usize, usize, usize) {
     (e, w, i)
 }
 
+/// A parsed Debian lintian-overrides rule (`[pkg[ arch]: ]tag[ info...]`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OverrideRule {
+    pub package: Option<String>,
+    pub tag: String,
+    pub info: Option<String>,
+}
+
+/// Parse a `lintian-overrides` file.
+pub fn parse_overrides(text: &str) -> Vec<OverrideRule> {
+    let mut out = Vec::new();
+    for raw in text.lines() {
+        let line = raw.trim();
+        if line.is_empty() || line.starts_with('#') {
+            continue;
+        }
+        let (package, rest) = match line.split_once(':') {
+            Some((lhs, rhs))
+                if !lhs.contains(char::is_whitespace) || lhs.split_whitespace().count() <= 2 =>
+            {
+                let pkg = lhs.split_whitespace().next().map(str::to_string);
+                (pkg, rhs.trim())
+            }
+            _ => (None, line),
+        };
+        let mut parts = rest.split_whitespace();
+        let Some(tag) = parts.next() else {
+            continue;
+        };
+        let extra: Vec<&str> = parts.collect();
+        let info = if extra.is_empty() {
+            None
+        } else {
+            Some(extra.join(" "))
+        };
+        out.push(OverrideRule {
+            package,
+            tag: tag.to_string(),
+            info,
+        });
+    }
+    out
+}
+
+/// Partition `findings` into `(active, overridden)` according to `overrides`.
+pub fn apply_overrides(
+    findings: Vec<Finding>,
+    overrides: &[OverrideRule],
+) -> (Vec<Finding>, Vec<Finding>) {
+    let mut active = Vec::new();
+    let mut overridden = Vec::new();
+    for f in findings {
+        let matched = overrides.iter().any(|rule| {
+            if rule.tag != f.tag {
+                return false;
+            }
+            match &rule.info {
+                None => true,
+                Some(pat) => {
+                    let needle = pat.trim_end_matches('*');
+                    f.message.contains(needle)
+                }
+            }
+        });
+        if matched {
+            overridden.push(f);
+        } else {
+            active.push(f);
+        }
+    }
+    (active, overridden)
+}
+
+fn check_referenced_files(stanza: &[(String, String)], base_dir: &Path, out: &mut Vec<Finding>) {
+    if let Some(files_val) = get(stanza, "Files") {
+        for row in files_val.lines() {
+            let row = row.trim();
+            if row.is_empty() {
+                continue;
+            }
+            if let Some(fname) = row.split_whitespace().last() {
+                if !base_dir.join(fname).exists() {
+                    out.push(Finding::error(
+                        "missing-referenced-file",
+                        format!("referenced file missing: {fname}"),
+                    ));
+                }
+            }
+        }
+    }
+}
+
+/// Lint a Debian `.dsc` source descriptor file.
+pub fn lint_dsc(path: &Path) -> Vec<Finding> {
+    let mut out = Vec::new();
+    let Ok(text) = fs::read_to_string(path) else {
+        out.push(Finding::error(
+            "unreadable-dsc",
+            format!("cannot read {}", path.display()),
+        ));
+        return out;
+    };
+    let stanzas = parse_deb822(&text);
+    let Some(stanza) = stanzas.first() else {
+        out.push(Finding::error("empty-dsc", "dsc file has no stanzas"));
+        return out;
+    };
+    for req in ["Format", "Source", "Version", "Maintainer", "Files"] {
+        if get(stanza, req).unwrap_or("").is_empty() {
+            out.push(Finding::error(
+                "missing-dsc-field",
+                format!("dsc missing required field: {req}"),
+            ));
+        }
+    }
+    if get(stanza, "Checksums-Sha256").unwrap_or("").is_empty() {
+        out.push(Finding::warn(
+            "missing-checksums-sha256",
+            "dsc missing Checksums-Sha256 field",
+        ));
+    }
+    if let Some(v) = get(stanza, "Version") {
+        if !v.is_empty() && !valid_version(v) {
+            out.push(Finding::error(
+                "bad-version",
+                format!("dsc Version '{v}' is not a valid Debian version"),
+            ));
+        }
+    }
+    if let Some(parent) = path.parent() {
+        check_referenced_files(stanza, parent, &mut out);
+    }
+    out.sort_by(|a, b| a.tag.cmp(&b.tag).then(a.severity.cmp(&b.severity)));
+    out
+}
+
+/// Lint a Debian `.changes` upload manifest file.
+pub fn lint_changes(path: &Path) -> Vec<Finding> {
+    let mut out = Vec::new();
+    let Ok(text) = fs::read_to_string(path) else {
+        out.push(Finding::error(
+            "unreadable-changes",
+            format!("cannot read {}", path.display()),
+        ));
+        return out;
+    };
+    let stanzas = parse_deb822(&text);
+    let Some(stanza) = stanzas.first() else {
+        out.push(Finding::error(
+            "empty-changes",
+            "changes file has no stanzas",
+        ));
+        return out;
+    };
+    for req in [
+        "Format",
+        "Date",
+        "Source",
+        "Binary",
+        "Architecture",
+        "Version",
+        "Distribution",
+        "Maintainer",
+        "Files",
+    ] {
+        if get(stanza, req).unwrap_or("").is_empty() {
+            out.push(Finding::error(
+                "missing-changes-field",
+                format!("changes missing required field: {req}"),
+            ));
+        }
+    }
+    if let Some(v) = get(stanza, "Version") {
+        if !v.is_empty() && !valid_version(v) {
+            out.push(Finding::error(
+                "bad-version",
+                format!("changes Version '{v}' is not a valid Debian version"),
+            ));
+        }
+    }
+    if let Some(parent) = path.parent() {
+        check_referenced_files(stanza, parent, &mut out);
+    }
+    out.sort_by(|a, b| a.tag.cmp(&b.tag).then(a.severity.cmp(&b.severity)));
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -687,5 +874,57 @@ mod tests {
         assert!(!valid_package_name("a"));
         assert!(valid_version("1:2.0-1"));
         assert!(!valid_version("1.0-"));
+    }
+
+    #[test]
+    fn overrides_parse_and_suppress_matching_findings_aaa() {
+        // Arrange
+        let ov_text = "# comment\nfoo: no-copyright\nno-rules\n";
+        let findings = vec![
+            Finding::warn("no-copyright", "debian/copyright missing"),
+            Finding::info("no-rules", "debian/rules not found"),
+            Finding::error("bad-version", "bad"),
+        ];
+
+        // Act
+        let rules = parse_overrides(ov_text);
+        let (active, suppressed) = apply_overrides(findings, &rules);
+
+        // Assert
+        assert_eq!(suppressed.len(), 2);
+        assert_eq!(active.len(), 1);
+        assert_eq!(active[0].tag, "bad-version");
+    }
+
+    #[test]
+    fn lint_dsc_and_changes_detect_missing_fields_and_files_aaa() {
+        // Arrange
+        let dir = std::env::temp_dir().join(format!("lintian-dsc-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        let dsc = dir.join("foo_1.0.dsc");
+        fs::write(
+            &dsc,
+            "Format: 3.0 (native)\nSource: foo\nVersion: 1.0\nMaintainer: A <a@b>\nFiles:\n 0000 10 missing.tar.gz\n",
+        )
+        .unwrap();
+        let changes = dir.join("foo_1.0_amd64.changes");
+        fs::write(&changes, "Format: 1.8\nSource: foo\n").unwrap();
+
+        // Act
+        let dsc_findings = lint_dsc(&dsc);
+        let chg_findings = lint_changes(&changes);
+
+        // Assert
+        assert!(dsc_findings
+            .iter()
+            .any(|f| f.tag == "missing-referenced-file"));
+        assert!(dsc_findings
+            .iter()
+            .any(|f| f.tag == "missing-checksums-sha256"));
+        assert!(chg_findings
+            .iter()
+            .any(|f| f.tag == "missing-changes-field"));
+        let _ = fs::remove_dir_all(&dir);
     }
 }
