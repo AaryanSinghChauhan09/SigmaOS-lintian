@@ -34,3 +34,7 @@ cargo fmt
   absolute/`..` paths, symlink escapes, md5sums+conffiles consistency.
 - CLI: `sigmaos-lintian <srcdir> [--info] [-t tag]` or
   `sigmaos-lintian --deb FILE.deb`.
+
+## Repository Skill
+
+- Read `.agents/skills/sigmaos-lintian-maintenance/SKILL.md` before changing code, tests, manifests, or documentation.
