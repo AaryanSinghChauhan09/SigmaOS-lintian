@@ -1,6 +1,6 @@
 ---
 name: sigmaos-lintian-maintenance
-description: Maintain SigmaOS-lintian (system): lintian-style Debian source package policy checker
+description: "Maintain SigmaOS-lintian (system): lintian-style Debian source package policy checker"
 ---
 
 # SigmaOS-lintian Maintenance & Parity Skill
