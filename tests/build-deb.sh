@@ -28,6 +28,8 @@ dpkg-deb -x "$DEB" "$WORK/root"
     || { echo "FAIL: sigmaos-lintian binary missing/not executable" >&2; exit 1; }
 [ -f "$WORK/root/usr/share/doc/sigmaos-lintian/copyright" ] \
     || { echo "FAIL: copyright missing" >&2; exit 1; }
+[ -f "$WORK/root/usr/share/doc/sigmaos-lintian/changelog.Debian.gz" ] \
+    || { echo "FAIL: changelog.Debian.gz missing" >&2; exit 1; }
 
 # lintian has no --help; bare invocation prints usage.
 out="$("$WORK/root/usr/bin/sigmaos-lintian" 2>&1 || true)"
