@@ -12,5 +12,5 @@ depends_on = []
 
 [maturity]
 status = "Implemented"
-test_evidence = "cargo test; 19 lib tests + 2 AAA CLI integration tests (lintian-overrides, .dsc/.changes policy checks); clippy -D warnings and fmt clean"
+test_evidence = "cargo test; 19 lib tests + 2 AAA CLI integration tests (lintian-overrides, .dsc/.changes policy checks); clippy -D warnings and fmt clean; tests/build-deb.sh PASS"
 next_milestone = "Expand binary ELF/hardening and systemd-unit policy tags"
