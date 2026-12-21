@@ -8,7 +8,7 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-lintian
 - **Description:** lintian-style Debian source package policy checker
-- **Implementation:** Rust crate — 3 source file(s), ~2137 LOC
+- **Implementation:** Rust — 4 source file(s), ~2205 LOC + 3 shell script(s), ~210 LOC
 - **Language:** rust · **Maturity:** Implemented
 - **Tests:** `tests/` present · **CI workflows:** 2
 - **Last commit:** docs(contributing): replace stub with fleet-standard guide (2026-12-21)
