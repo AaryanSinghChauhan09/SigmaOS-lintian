@@ -8,10 +8,10 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-lintian
 - **Description:** lintian-style Debian source package policy checker
-- **Implementation:** Rust — 4 source file(s), ~2205 LOC + 3 shell script(s), ~210 LOC
+- **Implementation:** Rust — 4 source file(s), ~2205 LOC + 3 shell script(s), ~211 LOC
 - **Language:** rust · **Maturity:** Implemented
 - **Tests:** `tests/` present · **CI workflows:** 2
-- **Last commit:** docs: sync wiki provides from component contract (2026-12-22)
+- **Last commit:** fix: define root before repo_of so check resolves deps under set -u (2026-12-22)
 - **Working tree:** clean
 
 ## Connection status
