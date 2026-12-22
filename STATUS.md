@@ -15,7 +15,7 @@
 
 ## Contract
 
-- Provides:  sigmaos-lintian  lintian
+- Provides:  `sigmaos-lintian`, `lintian`
 - Depends on:  
 - Interconnect hook: `tools-sigmaos.sh`
 
