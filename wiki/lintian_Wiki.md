@@ -6,7 +6,7 @@ lintian-style Debian source package policy checker
 
 SigmaOS-lintian is a SigmaOS component. **Language:** rust · **Tier:** 2 · **Stability:** implemented
 
-**Provides:** `sigmaos-lintian` `lintian`
+**Provides:** `sigmaos-lintian`, `lintian`
 
 **Depends on:** (none)
 
