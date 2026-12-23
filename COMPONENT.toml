@@ -1,7 +1,7 @@
 [component]
 name = "SigmaOS-lintian"
 tier = 2
-stability = "implemented"
+stability = "beta"
 language = "rust"
 description = "lintian-style Debian source package policy checker"
 license = "GPL-3.0-or-later"
