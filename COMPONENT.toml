@@ -4,6 +4,7 @@ tier = 2
 stability = "implemented"
 language = "rust"
 description = "lintian-style Debian source package policy checker"
+license = "GPL-3.0-or-later"
 upstream = []
 
 [contract]
