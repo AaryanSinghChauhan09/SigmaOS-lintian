@@ -8,11 +8,11 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-lintian
 - **Description:** lintian-style Debian source package policy checker
-- **Implementation:** Rust — 4 source file(s), ~2205 LOC + 3 shell script(s), ~211 LOC
+- **Implementation:** Rust — 4 source file(s), ~2274 LOC + 3 shell script(s), ~254 LOC
 - **Language:** rust · **Maturity:** Implemented
 - **Tests:** `tests/` present · **CI workflows:** 2
-- **Last commit:** skills: add 10-distro parity benchmarks (2026-12-24)
-- **Working tree:** 1 uncommitted change(s)
+- **Last commit:** docs(wiki): add _Sidebar.md navigation generated from wiki pages (2027-01-01)
+- **Working tree:** clean
 
 ## Connection status
 
