@@ -1,6 +1,7 @@
 ## SigmaOS-lintian
 
 - [Home](Home.md)
+- [Development-Plan](Development-Plan.md) — SigmaOS-lintian — Development Plan
 - [lintian_Wiki](lintian_Wiki.md) — SigmaOS-lintian Component Wiki
 - [Regression-matrix](Regression-matrix.md) — SigmaOS-SigmaOS-lintian — Regression Matrix
 - [SIGMAOS-LINTIAN_Wiki](SIGMAOS-LINTIAN_Wiki.md) — SigmaOS-SigmaOS-lintian Component Wiki
